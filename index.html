@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Salma — Secrétaire Médicale IA</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c96a;
+      --gold-dim: rgba(201,168,76,0.15);
+      --navy: #07111f;
+      --navy2: #0c1d30;
+      --navy3: #122440;
+      --text: #ccdaeb;
+      --text-dim: #6a8aaa;
+      --green: #3ecf7a;
+      --red: #e05a5a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--navy);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #setup-screen {
+      position: fixed; inset: 0;
+      background: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; padding: 24px;
+    }
+    .setup-card {
+      background: var(--navy2);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 20px;
+      padding: 40px 36px;
+      max-width: 440px; width: 100%;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(201,168,76,0.08);
+    }
+    .setup-card .avatar {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin: 0 auto 20px;
+      box-shadow: 0 0 30px rgba(201,168,76,0.35);
+    }
+    .setup-card h1 { font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--gold-light); margin-bottom: 8px; }
+    .setup-card p { color: var(--text-dim); font-size: 14px; line-height: 1.6; margin-bottom: 28px; }
+    .setup-card label { display: block; text-align: left; font-size: 12px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .setup-card input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.25); border-radius: 10px; padding: 12px 16px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; margin-bottom: 20px; outline: none; transition: border 0.2s; }
+    .setup-card input:focus { border-color: var(--gold); }
+    .btn-primary { width: 100%; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--navy); border: none; border-radius: 10px; padding: 13px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .setup-hint { margin-top: 16px; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+    .setup-hint a { color: var(--gold); text-decoration: none; }
+    #app { display: none; flex-direction: column; width: 100%; max-width: 780px; height: 100vh; }
+    .header { padding: 18px 20px 14px; border-bottom: 1px solid rgba(201,168,76,0.15); display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .header-avatar { width: 44px; height: 44px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; box-shadow: 0 0 18px rgba(201,168,76,0.35); }
+    .header-info h2 { font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--gold-light); font-weight: 600; }
+    .header-info p { font-size: 11px; color: var(--text-dim); letter-spacing: 0.4px; margin-top: 2px; }
+    .status-badge { margin-left: auto; background: rgba(62,207,122,0.15); border: 1px solid rgba(62,207,122,0.3); border-radius: 20px; padding: 4px 12px; color: var(--green); font-size: 11px; flex-shrink: 0; }
+    .btn-settings { background: transparent; border: 1px solid rgba(201,168,76,0.2); border-radius: 8px; padding: 6px 10px; color: var(--text-dim); cursor: pointer; font-size: 16px; transition: all 0.2s; }
+    .messages { flex: 1; overflow-y: auto; padding: 20px 20px 10px; display: flex; flex-direction: column; gap: 14px; scroll-behavior: smooth; }
+    .msg { display: flex; }
+    .msg.user { justify-content: flex-end; }
+    .msg.assistant { justify-content: flex-start; }
+    .bubble { max-width: 78%; padding: 12px 16px; border-radius: 18px; font-size: 14px; line-height: 1.7; }
+    .msg.user .bubble { background: linear-gradient(135deg, #1a3a6e, #1e4a8a); border: 1px solid rgba(100,150,220,0.25); border-radius: 18px 18px 4px 18px; color: #d4e4ff; }
+    .msg.assistant .bubble { background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.18); border-radius: 18px 18px 18px 4px; color: var(--text); }
+    .bubble strong { color: var(--gold-light); }
+    .typing { display: flex; gap: 5px; align-items: center; padding: 14px 18px; }
+    .typing span { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; animation: bounce 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: translateY(0); opacity: 0.4; } 40% { transform: translateY(-6px); opacity: 1; } }
+    .quick-actions { padding: 10px 20px; border-top: 1px solid rgba(201,168,76,0.08); flex-shrink: 0; }
+    .quick-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { background: var(--gold-dim); border: 1px solid rgba(201,168,76,0.22); border-radius: 20px; padding: 5px 13px; color: #c8aa60; font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.2s; white-space: nowrap; }
+    .input-bar { padding: 12px 20px 24px; flex-shrink: 0; }
+    .input-wrap { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(201,168,76,0.28); border-radius: 28px; padding: 8px 8px 8px 18px; }
+    .input-wrap input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; }
+    .input-wrap input::placeholder { color: var(--text-dim); }
+    .send-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: var(--navy); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .send-btn:disabled { background: rgba(201,168,76,0.2); color: var(--text-dim); cursor: default; }
+    .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2a0f0f; border: 1px solid var(--red); color: var(--red); border-radius: 10px; padding: 10px 20px; font-size: 13px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="avatar">👩‍⚕️</div>
+    <h1>Salma</h1>
+    <p>Votre secrétaire médicale IA personnelle.<br>Entrez votre clé API Anthropic pour commencer.</p>
+    <label for="api-key-input">Clé API Anthropic</label>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off" />
+    <button class="btn-primary" onclick="startApp()">Démarrer ➤</button>
+    <p class="setup-hint">Clé disponible sur <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a><br>Stockée uniquement dans votre navigateur.</p>
+  </div>
+</div>
+<div id="app">
+  <div class="header">
+    <div class="header-avatar">👩‍⚕️</div>
+    <div class="header-info">
+      <h2>Salma</h2>
+      <p>Secrétaire Médicale IA · Urologie · Midelt · Fès · Casablanca</p>
+    </div>
+    <div class="status-badge">● En ligne</div>
+    <button class="btn-settings" onclick="changeKey()">⚙</button>
+  </div>
+  <div class="messages" id="messages"></div>
+  <div class="quick-actions">
+    <div class="quick-label">Actions rapides</div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="input-bar">
+    <div class="input-wrap">
+      <input type="text" id="user-input" placeholder="Écrivez votre demande à Salma..." />
+      <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>➤</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const SYSTEM = `Tu es Salma, secrétaire médicale IA pour un chirurgien urologue marocain travaillant entre Midelt (lundi/mardi), Fès (mercredi/jeudi) et Casablanca (vendredi/samedi). Tu organises planning bloc opératoire, consultations, RDV, correspondances médicales. Spécialité : Chirurgie Urologique. Sois professionnelle, précise, réponds en français.`;
+const QUICK = [
+  { label: "📅 Planning semaine", text: "Montre-moi un modèle de planning hebdomadaire entre Midelt, Fès et Casablanca." },
+  { label: "➕ Nouveau RDV", text: "Je veux ajouter un nouveau rendez-vous patient. Guide-moi." },
+  { label: "🔪 Liste de bloc", text: "Aide-moi à structurer la liste de bloc opératoire pour demain." },
+  { label: "📋 Résumé journée", text: "Aide-moi à préparer un résumé de ma journée de consultation." },
+  { label: "✉️ Lettre médicale", text: "Je dois rédiger une lettre de correspondance médicale pour un confrère." },
+  { label: "💊 Ordonnance type", text: "Aide-moi à rédiger une ordonnance type post-opératoire en urologie." },
+  { label: "🏥 Mes villes", text: "Rappelle-moi l'organisation de mes déplacements et optimise mon planning." },
+  { label: "📞 Message patient", text: "Aide-moi à rédiger un message de rappel de RDV pour un patient." },
+];
+let history = [], apiKey = "";
+function startApp() {
+  const key = document.getElementById("api-key-input").value.trim();
+  if (!key.startsWith("sk-ant")) { showToast("❌ Clé invalide (doit commencer par sk-ant-)"); return; }
+  apiKey = key;
+  localStorage.setItem("salma_key", key);
+  document.getElementById("setup-screen").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+  initApp();
+}
+function changeKey() { localStorage.removeItem("salma_key"); location.reload(); }
+function initApp() {
+  const chips = document.getElementById("chips");
+  QUICK.forEach(q => { const b = document.createElement("button"); b.className = "chip"; b.textContent = q.label; b.onclick = () => sendMessage(q.text); chips.appendChild(b); });
+  addMessage("assistant", "Bonjour Docteur ! Je suis **Salma**, votre secrétaire médicale IA. 👩‍⚕️\n\nJe gère votre planning entre **Midelt**, **Fès** et **Casablanca**.\n\nComment puis-je vous aider ?");
+  document.getElementById("user-input").addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+  document.getElementById("user-input").addEventListener("input", e => { document.getElementById("send-btn").disabled = !e.target.value.trim(); });
+}
+function addMessage(role, text) {
+  const c = document.getElementById("messages");
+  const d = document.createElement("div"); d.className = `msg ${role}`;
+  const b = document.createElement("div"); b.className = "bubble";
+  b.innerHTML = text.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+  d.appendChild(b); c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+function showTyping() {
+  const c = document.getElementById("messages");
+  const d = document.createElement("div"); d.className = "msg assistant"; d.id = "typing";
+  d.innerHTML = '<div class="bubble typing"><span></span><span></span><span></span></div>';
+  c.appendChild(d); c.scrollTop = c.scrollHeight;
+}
+function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 4000); }
+async function sendMessage(text) {
+  const input = document.getElementById("user-input");
+  const userText = text || input.value.trim();
+  if (!userText) return;
+  input.value = ""; document.getElementById("send-btn").disabled = true;
+  addMessage("user", userText);
+  history.push({ role: "user", content: userText });
+  showTyping();
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 1024, system: SYSTEM, messages: history })
+    });
+    const data = await res.json();
+    if (data.error) { document.getElementById("typing")?.remove(); showToast("❌ " + data.error.message); history.pop(); return; }
+    const reply = data.content.map(b => b.text||"").join("\n");
+    history.push({ role: "assistant", content: reply });
+    document.getElementById("typing")?.remove();
+    addMessage("assistant", reply);
+  } catch(e) {
+    document.getElementById("typing")?.remove();
+    showToast("❌ Erreur connexion");
+    history.pop();
+  }
+}
+window.onload = () => { const k = localStorage.getItem("salma_key"); if (k) { apiKey = k; document.getElementById("setup-screen").style.display = "none"; document.getElementById("app").style.display = "flex"; initApp(); } };
+</script>
+</body>
+</html>
